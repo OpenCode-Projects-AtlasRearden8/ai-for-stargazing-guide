@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with AI: Ask Better, Share Less | AI for Stargazing</title>
+<meta name="description" content="A beginner&#x27;s field manual for using AI under the night sky">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span class="brand-text"><strong>AI for Stargazing</strong><small>A beginner&#x27;s field manual for using AI under the night sky</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="../docs/index.html">Lessons</a><a href="../checklists/index.html">Checklists</a><a href="../index.html#about">About</a></nav>
+  </div>
+</header>
+<main id="main" class="content">
+<article class="lesson">
+<h1 id="working-with-ai-ask-better-share-less">Working with AI: Ask Better, Share Less</h1>
+<p>You do not need a special "astronomy AI." A general assistant is a good thinking partner if you give it clear context and check the facts. This lesson is about getting useful answers without handing over your life story or believing every number that appears on screen.</p>
+<h2 id="pick-a-tool-you-can-live-with">Pick a tool you can live with</h2>
+<p>Any of these patterns can work:</p>
+<ul><li><strong>A general chat assistant</strong> in a browser or app. Easiest to start.</li><li><strong>A local model</strong> running on your own computer through a tool such as Ollama or LM Studio. Private by default, but slower and less capable on small machines.</li><li><strong>An offline planetarium app</strong> such as Stellarium or KStars. Not an AI, but the right tool for positions and sky maps.</li></ul>
+<p>You can mix them. Many people use a local planetarium app for "where is it tonight?" and a chat assistant for "explain it like I am new."</p>
+<h2 id="the-privacy-baseline">The privacy baseline</h2>
+<p>You never need to give an AI your home address, phone number, workplace, medical details, or exact observing coordinates. For astronomy help, a region is enough:</p>
+<ul><li>Good: "northern Indiana, suburban backyard, late October."</li><li>Also good: "about 40 degrees north latitude."</li><li>Not needed: your street address, GPS pin, or a photo with location data.</li></ul>
+<p>Practical habits:</p>
+<ol><li><strong>Use a nickname, not your full name,</strong> if a tool asks who you are.</li><li><strong>Round your location</strong> to a state, province, or region.</li><li><strong>Strip photo metadata</strong> before uploading an image. Most phones can remove location when sharing.</li><li><strong>Do not paste private logs</strong> into a cloud tool. Summarize them, or use a local model, or keep the personal details out.</li><li><strong>Turn off training</strong> on your data if the tool offers that setting and you care about it.</li></ol>
+<p>This manual contains no API keys, accounts, or personal data, and you should not add any to your own copies of these files.</p>
+<h2 id="the-four-part-prompt">The four-part prompt</h2>
+<p>A useful astronomy prompt usually has four parts:</p>
+<ol><li><strong>Role</strong> — who the assistant should be.</li><li><strong>Context</strong> — your experience, gear, region, and time.</li><li><strong>Task</strong> — the specific thing you want.</li><li><strong>Constraints</strong> — length, tone, format, and what to avoid.</li></ol>
+<p>Example:</p>
+<pre><code class="language-text">You are a patient amateur astronomy mentor.
+
+Context: I am a complete beginner in northern Indiana. I have 10x50
+binoculars and a backyard with moderate light pollution. I can observe for
+about 90 minutes after 9 p.m. this Saturday in late October.
+
+Task: Give me a realistic target list of five objects, in the order I should
+try them, with one sentence on what each looks like through binoculars.
+
+Constraints: Plain English. No more than 350 words. Mark any fact I should
+verify, and name the official source I could use.</code></pre>
+<p>That prompt works because the assistant does not have to guess your situation. It also asks for verification pointers instead of blind trust.</p>
+<h2 id="ask-for-the-shape-you-want">Ask for the shape you want</h2>
+<p>AI is happy to reformat. Useful requests:</p>
+<ul><li>"Give me a table with columns: target, how to find it, what I will see, difficulty."</li><li>"Turn this into a checklist I can print."</li><li>"Explain it twice: once in two sentences, once in eight."</li><li>"Ask me three questions to check whether I understood."</li><li>"List the assumptions you made."</li></ul>
+<p>If an answer is too long, say "cut this to five bullets." If it is too vague, say "be specific about direction and time." You are allowed to steer.</p>
+<h2 id="follow-ups-are-where-the-value-is">Follow-ups are where the value is</h2>
+<p>The first answer is a draft. The second and third are usually better.</p>
+<p>Try:</p>
+<ul><li>"Which part of that is most likely to be out of date?"</li><li>"What would a local astronomy club tell me that you cannot?"</li><li>"Show me how to verify the moon phase and planet positions myself."</li><li>"Rewrite that for someone who is tired and reading on a phone."</li></ul>
+<h2 id="watch-for-confident-nonsense">Watch for confident nonsense</h2>
+<p>Common AI slips in astronomy:</p>
+<div class="table-wrap"><table><thead><tr><th>Slip</th><th>What it looks like</th><th>How to catch it</th></tr></thead><tbody><tr><td>Stale sky</td><td>Planet in the wrong constellation tonight</td><td>Check a planetarium app or JPL</td></tr><tr><td>Invented catalog</td><td>A neat-sounding NGC number that does not exist</td><td>Look it up in SIMBAD</td></tr><tr><td>Wrong scale</td><td>"Magnitude 1 is dimmer than magnitude 6"</td><td>Remember: lower magnitude = brighter</td></tr><tr><td>Time zone fog</td><td>"Visible at 8 p.m." with no zone or date</td><td>Ask for date, time, and time zone</td></tr><tr><td>Distance drift</td><td>A galaxy distance that changed last year</td><td>Prefer NASA, Gaia, or NED</td></tr><tr><td>Hype</td><td>"Once-in-a-lifetime supermoon"</td><td>Check NASA or your local club</td></tr></tbody></table></div>
+<p>None of these make AI useless. They make it a drafting tool. The next lessons build the checking habit into every workflow.</p>
+<h2 id="a-simple-division-of-labor">A simple division of labor</h2>
+<div class="table-wrap"><table><thead><tr><th>Job</th><th>Best tool</th></tr></thead><tbody><tr><td>Explain a concept</td><td>AI chat</td></tr><tr><td>Draft a plan or checklist</td><td>AI chat</td></tr><tr><td>Suggest targets for a season</td><td>AI chat, then verify</td></tr><tr><td>Show the sky right now</td><td>Planetarium app</td></tr><tr><td>Confirm a name or catalog entry</td><td>SIMBAD or IAU</td></tr><tr><td>Confirm a planet position</td><td>JPL or planetarium app</td></tr><tr><td>Confirm a meteor shower peak</td><td>International Meteor Organization</td></tr><tr><td>Confirm a variable star</td><td>AAVSO</td></tr><tr><td>Learn your own gear</td><td>The manufacturer's manual</td></tr></tbody></table></div>
+<h2 id="accessibility-and-low-energy-options">Accessibility and low-energy options</h2>
+<p>AI can make astronomy easier to reach:</p>
+<ul><li>Ask for large-print versions of checklists.</li><li>Ask for audio-friendly scripts you can read aloud.</li><li>Ask for a seated observing plan if standing is hard.</li><li>Ask for a 20-minute "low spoons" session when you are tired.</li><li>Ask for a text description of an image if screens are difficult.</li></ul>
+<p>The sky does not require a marathon. A ten-minute look at the Moon counts.</p>
+<h2 id="exercise-build-your-own-prompt">Exercise: build your own prompt</h2>
+<p>Take this skeleton and fill it in:</p>
+<pre><code class="language-text">You are a patient amateur astronomy mentor.
+
+Context: I am a [beginner / returning / intermediate] observer in
+[region]. I have [eyes / binoculars / telescope / camera]. I can observe
+for [minutes] on [night] and the sky is [dark / suburban / city].
+
+Task: [one specific thing].
+
+Constraints: Plain English, [length], and tell me which facts to verify
+against an official source.</code></pre>
+<p>Run it twice with two different targets. Compare the answers. Notice which parts are stable and which parts change. That is your first lesson in what to trust and what to check.</p>
+<p>Next: <a href="02-planning-a-session.html">Planning a Session</a></p>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Published by <strong>Asdale Dynamics, LLC</strong>. Copyright (c) 2026 Asdale Dynamics, LLC.</p>
+  <p>Released under the MIT License. <a href="../index.html#about">About this project</a>.</p>
+  <p class="footer-note">No accounts, analytics, cookies, or network calls. Your notes stay yours.</p>
+</footer>
+</body>
+</html>
