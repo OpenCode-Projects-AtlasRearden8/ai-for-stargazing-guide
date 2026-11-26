@@ -47,6 +47,39 @@ def page_links(path: Path) -> list[str]:
     return parser.links
 
 
+VOID_TAGS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+}
+
+
+class TagBalanceChecker(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.stack: list[str] = []
+        self.errors: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag not in VOID_TAGS:
+            self.stack.append(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in VOID_TAGS:
+            return
+        if not self.stack:
+            self.errors.append("unexpected closing tag: %s" % tag)
+            return
+        if self.stack[-1] != tag:
+            self.errors.append("mismatched tags: %s then %s" % (self.stack[-1], tag))
+            if tag in self.stack:
+                while self.stack and self.stack[-1] != tag:
+                    self.stack.pop()
+                if self.stack:
+                    self.stack.pop()
+        else:
+            self.stack.pop()
+
+
 class BuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -113,6 +146,40 @@ class BuildTests(unittest.TestCase):
         css = (SITE / "assets" / "style.css").read_text(encoding="utf-8")
         self.assertIn("@media print", css)
         self.assertIn("li.task", css)
+
+    def test_print_toolbar_on_checklists(self) -> None:
+        for path in CHECKLISTS.glob("*.md"):
+            html_file = SITE / "checklists" / (path.stem + ".html")
+            text = html_file.read_text(encoding="utf-8")
+            self.assertIn('class="print-toolbar"', text)
+            self.assertIn("<kbd>Ctrl</kbd>", text)
+
+    def test_meta_descriptions_are_page_specific(self) -> None:
+        def description(path: Path) -> str:
+            text = path.read_text(encoding="utf-8")
+            match = re.search(r'<meta name="description" content="([^"]*)"', text)
+            self.assertIsNotNone(match, "missing meta description in %s" % path)
+            return match.group(1)
+
+        home = description(SITE / "index.html")
+        lesson = description(SITE / "docs" / "06-verifying-astronomy-claims.html")
+        self.assertNotEqual(home, lesson)
+        self.assertGreater(len(lesson), 40)
+
+    def test_field_quick_reference_is_linked(self) -> None:
+        card = SITE / "checklists" / "field-quick-reference.html"
+        self.assertTrue(card.is_file())
+        index = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertIn("checklists/field-quick-reference.html", index)
+        intro = (SITE / "docs" / "00-introduction.html").read_text(encoding="utf-8")
+        self.assertIn("../checklists/field-quick-reference.html", intro)
+
+    def test_html_tag_balance(self) -> None:
+        for html_file in SITE.rglob("*.html"):
+            checker = TagBalanceChecker()
+            checker.feed(html_file.read_text(encoding="utf-8"))
+            self.assertEqual(checker.errors, [], "tag errors in %s" % html_file)
+            self.assertEqual(checker.stack, [], "unclosed tags in %s: %s" % (html_file, checker.stack))
 
     def test_build_is_deterministic(self) -> None:
         def digest() -> str:
@@ -182,6 +249,16 @@ class MarkdownTests(unittest.TestCase):
         self.assertIn("<blockquote>", rendered)
         self.assertIn("Check the source.", rendered)
 
+    def test_link_urls_keep_underscores(self) -> None:
+        rendered = build_site.render_inline("See [catalog](https://example.com/a_b_c) now.")
+        self.assertIn('href="https://example.com/a_b_c"', rendered)
+        self.assertNotIn("<em>", rendered)
+
+    def test_link_label_with_code(self) -> None:
+        rendered = build_site.render_inline("Use [`tools/build_site.py`](tools/build_site.py).")
+        self.assertIn("<code>tools/build_site.py</code>", rendered)
+        self.assertIn('href="tools/build_site.py"', rendered)
+
 
 class PolicyTests(unittest.TestCase):
     def test_license(self) -> None:
@@ -222,7 +299,36 @@ class PolicyTests(unittest.TestCase):
             word_count += len(path.read_text(encoding="utf-8").split())
         self.assertGreater(word_count, 8000, "manual should be substantive")
         self.assertGreaterEqual(len(list(DOCS.glob("*.md"))), 9)
-        self.assertGreaterEqual(len(list(CHECKLISTS.glob("*.md"))), 5)
+        self.assertGreaterEqual(len(list(CHECKLISTS.glob("*.md"))), 6)
+
+    def test_required_topics_are_covered(self) -> None:
+        required = {
+            "session planning": DOCS / "02-planning-a-session.md",
+            "object identification": DOCS / "03-finding-and-identifying-objects.md",
+            "astrophotography": DOCS / "04-astrophotography-basics.md",
+            "observation log": DOCS / "05-keeping-an-observation-log.md",
+            "source verification": DOCS / "06-verifying-astronomy-claims.md",
+        }
+        for topic, path in required.items():
+            self.assertTrue(path.is_file(), "missing lesson for %s" % topic)
+            self.assertGreater(len(path.read_text(encoding="utf-8")), 1500, "thin lesson for %s" % topic)
+
+    def test_readme_and_manual_links_resolve(self) -> None:
+        files = [ROOT / "README.md"] + list(DOCS.glob("*.md")) + list(CHECKLISTS.glob("*.md"))
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            for match in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", text):
+                url = match.group(1)
+                if url.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                target = (path.parent / url.split("#")[0]).resolve()
+                self.assertTrue(target.exists(), "%s links to missing %s" % (path, url))
+
+    def test_no_trailing_whitespace_in_sources(self) -> None:
+        files = list(DOCS.glob("*.md")) + list(CHECKLISTS.glob("*.md")) + [ROOT / "README.md", ROOT / "STATUS.md", ROOT / "tools" / "build_site.py", ROOT / "tests" / "test_site.py"]
+        for path in files:
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+                self.assertEqual(line, line.rstrip(), "trailing whitespace in %s:%d" % (path, number))
 
 
 if __name__ == "__main__":

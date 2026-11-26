@@ -140,6 +140,9 @@ AI can invent a plausible-looking citation. Before you trust it:
 If a citation cannot be found, treat the claim as unsupported. That is not
 rude. It is good practice.
 
+For a pocket version of this routine, print the
+[Field Quick Reference](../checklists/field-quick-reference.md).
+
 ## A fact-check worksheet
 
 Copy this into your notes for any claim you care about.

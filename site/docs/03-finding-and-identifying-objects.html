@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finding and Identifying Objects | AI for Stargazing</title>
-<meta name="description" content="A beginner&#x27;s field manual for using AI under the night sky">
+<meta name="description" content="&quot;How do I know what I am looking at?&quot; is the most common beginner question, and the good news is that it gets easier fast. You do not need to memorize...">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body class="page-lesson">
@@ -64,6 +64,19 @@ candidates, and how can I confirm which one it is?</code></pre>
 <pre><code class="language-text">I saw a fuzzy patch near [anchor star] with 10x50 binoculars. It was about the
 size of the Moon and had a brighter center. Give me three candidate objects and
 the star-hop directions to tell them apart. Mark what I should verify.</code></pre>
+<h2 id="using-ai-with-a-photo-carefully">Using AI with a photo, carefully</h2>
+<p>A phone photo of a bright constellation can be a useful starting point. A phone photo of a faint smudge is much harder. AI vision tools can recognize obvious patterns and suggest candidates, but they can also invent a confident answer for a blurry field of stars.</p>
+<p>Use this order:</p>
+<ol><li><strong>Remove location metadata</strong> before uploading any photo. Most phone gallery apps have a "remove location" or "share without metadata" option.</li><li><strong>Ask for candidates, not a verdict.</strong> A good answer names two or three possibilities and explains what would distinguish them.</li><li><strong>Plate-solve the field</strong> with a tool such as Astrometry.net. Plate solving matches the star pattern to a catalog and gives you a reliable field center.</li><li><strong>Confirm the object</strong> in SIMBAD, the IAU, or your planetarium app. A plate solve tells you where the camera was pointed; the catalog confirms what is there.</li><li><strong>Write down your uncertainty.</strong> "Probably M31, confirmed by star-hop" is a better note than a guess dressed up as certainty.</li></ol>
+<p>If you prefer local-first tools, ASTAP can plate-solve on your own computer, and Siril supports plate solving with local index files. That keeps the image on your machine.</p>
+<p>A careful prompt:</p>
+<pre><code class="language-text">I have a wide-field sky photo taken in [region] on [date] at about [time].
+I removed the location metadata before uploading. The bright pattern looks like
+[describe it]. Suggest the most likely constellation and two or three objects
+that might be in frame. State your uncertainty, do not invent catalog numbers,
+and tell me how to verify the field with Astrometry.net, a planetarium app, and
+SIMBAD.</code></pre>
+<p>If the assistant cannot see the image, describe the brightest stars, the shape they make, and the direction you were facing. That description plus a planetarium app is often enough.</p>
 <h2 id="planets-versus-stars">Planets versus stars</h2>
 <p>A few rules of thumb:</p>
 <ul><li><strong>Planets</strong> are usually brighter than nearby stars, and they tend to shine steadily. Through binoculars, Jupiter shows a small disc and up to four moons; Saturn may look slightly oval at low power.</li><li><strong>Stars</strong> twinkle more, especially near the horizon, because their light passes through more atmosphere.</li><li><strong>Satellites</strong> move steadily across the sky and are usually silent and steady. The International Space Station is bright and fast.</li><li><strong>Aircraft</strong> have blinking lights and move; they are not astronomy objects.</li></ul>

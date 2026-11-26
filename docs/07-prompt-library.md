@@ -71,6 +71,17 @@ beginner using [binoculars / finder scope]. Give me small steps, what I should
 see at each step, and one common wrong turn. Tell me what to verify.
 ```
 
+### Identify a photo, carefully
+
+```text
+I have a wide-field sky photo taken in [region] on [date] at about [time].
+I removed the location metadata before uploading. The bright pattern looks like
+[describe the shape]. Suggest the most likely constellation and two or three
+objects that might be in frame. State your uncertainty, do not invent catalog
+numbers, and tell me how to verify the field with Astrometry.net, a planetarium
+app, and SIMBAD.
+```
+
 ### "Is this a planet or a star?"
 
 ```text

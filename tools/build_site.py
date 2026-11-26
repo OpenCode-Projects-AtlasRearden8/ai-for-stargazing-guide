@@ -40,6 +40,7 @@ LESSON_BLURB = {
 CHECKLIST_BLURB = {
     "session-planning-checklist": "Ten minutes of planning before you go outside.",
     "equipment-checklist": "Pack what you need and leave what you do not.",
+    "field-quick-reference": "A compact card for the pocket or clipboard.",
     "observation-log-template": "A printable page for a real night out.",
     "astrophotography-checklist": "Settings, frames, and a quick diagnosis table.",
     "source-verification-checklist": "A calm routine for checking a claim.",
@@ -62,9 +63,15 @@ def rewrite_link(url: str) -> str:
 
 
 def render_inline(text: str) -> str:
-    """Render inline Markdown after HTML escaping."""
+    """Render inline Markdown after HTML escaping.
+
+    Links and code spans are stashed as tokens before emphasis is applied so
+    that underscores or asterisks inside a URL or code sample are never
+    mistaken for formatting.
+    """
     escaped = html.escape(text, quote=False)
     code_tokens: list[str] = []
+    link_tokens: list[str] = []
 
     def stash_code(match: re.Match[str]) -> str:
         code_tokens.append("<code>" + html.escape(match.group(1), quote=False) + "</code>")
@@ -72,25 +79,31 @@ def render_inline(text: str) -> str:
 
     escaped = re.sub(r"`([^`\n]+)`", stash_code, escaped)
 
+    def stash_link(markup: str) -> str:
+        link_tokens.append(markup)
+        return "\x00LINK%d\x00" % (len(link_tokens) - 1)
+
     def make_link(match: re.Match[str]) -> str:
         label = match.group(1)
         url = html.unescape(match.group(2))
         url = rewrite_link(url)
         safe_url = html.escape(url, quote=True)
-        return '<a href="%s">%s</a>' % (safe_url, label)
+        return stash_link('<a href="%s">%s</a>' % (safe_url, label))
 
     escaped = re.sub(r"\[([^\]\n]+)\]\(([^)\n]+)\)", make_link, escaped)
 
     def make_autolink(match: re.Match[str]) -> str:
         url = html.unescape(match.group(1))
         safe_url = html.escape(url, quote=True)
-        return '<a href="%s">%s</a>' % (safe_url, url)
+        return stash_link('<a href="%s">%s</a>' % (safe_url, url))
 
     escaped = re.sub(r"&lt;(https?://[^\s&]+?)&gt;", make_autolink, escaped)
     escaped = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", escaped)
     escaped = re.sub(r"(?<!_)_([^_\n]+)_(?!_)", r"<em>\1</em>", escaped)
 
+    for index, token in enumerate(link_tokens):
+        escaped = escaped.replace("\x00LINK%d\x00" % index, token)
     for index, token in enumerate(code_tokens):
         escaped = escaped.replace("\x00CODE%d\x00" % index, token)
     return escaped
@@ -275,14 +288,21 @@ def nav_html(prefix: str, current: str) -> str:
     return '<nav class="site-nav" aria-label="Main navigation">%s</nav>' % "".join(parts)
 
 
-def page_html(title: str, body: str, prefix: str, current: str, page_type: str = "page") -> str:
+def page_html(
+    title: str,
+    body: str,
+    prefix: str,
+    current: str,
+    page_type: str = "page",
+    description: str | None = None,
+) -> str:
     return """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | {site_title}</title>
-<meta name="description" content="{tagline}">
+<meta name="description" content="{description}">
 <link rel="stylesheet" href="{prefix}assets/style.css">
 </head>
 <body class="page-{page_type}">
@@ -310,6 +330,7 @@ def page_html(title: str, body: str, prefix: str, current: str, page_type: str =
         title=html.escape(title),
         site_title=SITE_TITLE,
         tagline=html.escape(SITE_TAGLINE),
+        description=html.escape(description or SITE_TAGLINE),
         prefix=prefix,
         nav=nav_html(prefix, current),
         body=body,
@@ -406,7 +427,7 @@ def build_section_index(kind: str, items: list[tuple[str, str, str]]) -> str:
   <div class="grid">%s</div>
 </section>
 """ % (SITE_TITLE, title, intro, cards)
-    return page_html(title, body, "../", kind, "index")
+    return page_html(title, body, "../", kind, "index", description=intro)
 
 
 def build_page(title: str, source: str, kind: str, page_type: str) -> str:
@@ -421,7 +442,10 @@ def build_page(title: str, source: str, kind: str, page_type: str) -> str:
         body = '<article class="lesson">\n%s\n</article>' % rendered
     prefix = "../"
     current = kind
-    return page_html(title, body, prefix, current, page_type)
+    description = first_paragraph(source) or title
+    if len(description) > 155:
+        description = description[:152].rsplit(" ", 1)[0] + "..."
+    return page_html(title, body, prefix, current, page_type, description=description)
 
 
 def load_items(directory: Path, blurbs: dict[str, str]) -> list[tuple[str, str, str]]:

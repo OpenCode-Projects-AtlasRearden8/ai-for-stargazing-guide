@@ -103,7 +103,8 @@ break and ends with a small, real-world exercise.
 | [Prompt Library](07-prompt-library.md) | Copy ready-to-use prompts |
 | [Glossary](08-glossary.md) | Look up a term without a lecture |
 
-The **checklists** folder has printable pages you can take outside. The
+The **checklists** folder has printable pages you can take outside, including
+a compact [Field Quick Reference](../checklists/field-quick-reference.md). The
 **site** folder has the same material as a clean, offline-friendly website.
 
 ## A gentle word about the Sun

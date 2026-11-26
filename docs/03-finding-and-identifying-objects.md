@@ -137,6 +137,46 @@ size of the Moon and had a brighter center. Give me three candidate objects and
 the star-hop directions to tell them apart. Mark what I should verify.
 ```
 
+## Using AI with a photo, carefully
+
+A phone photo of a bright constellation can be a useful starting point. A phone
+photo of a faint smudge is much harder. AI vision tools can recognize obvious
+patterns and suggest candidates, but they can also invent a confident answer
+for a blurry field of stars.
+
+Use this order:
+
+1. **Remove location metadata** before uploading any photo. Most phone gallery
+   apps have a "remove location" or "share without metadata" option.
+2. **Ask for candidates, not a verdict.** A good answer names two or three
+   possibilities and explains what would distinguish them.
+3. **Plate-solve the field** with a tool such as Astrometry.net. Plate solving
+   matches the star pattern to a catalog and gives you a reliable field center.
+4. **Confirm the object** in SIMBAD, the IAU, or your planetarium app. A plate
+   solve tells you where the camera was pointed; the catalog confirms what is
+   there.
+5. **Write down your uncertainty.** "Probably M31, confirmed by star-hop" is a
+   better note than a guess dressed up as certainty.
+
+If you prefer local-first tools, ASTAP can plate-solve on your own computer,
+and Siril supports plate solving with local index files. That keeps the image
+on your machine.
+
+A careful prompt:
+
+```text
+I have a wide-field sky photo taken in [region] on [date] at about [time].
+I removed the location metadata before uploading. The bright pattern looks like
+[describe it]. Suggest the most likely constellation and two or three objects
+that might be in frame. State your uncertainty, do not invent catalog numbers,
+and tell me how to verify the field with Astrometry.net, a planetarium app, and
+SIMBAD.
+```
+
+If the assistant cannot see the image, describe the brightest stars, the shape
+they make, and the direction you were facing. That description plus a
+planetarium app is often enough.
+
 ## Planets versus stars
 
 A few rules of thumb:
